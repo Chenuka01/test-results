@@ -1,0 +1,830 @@
+:root {
+    --bg-color: #050510;
+    --accent-primary: #00f3ff;
+    --accent-secondary: #bc13fe;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --font-heading: 'Orbitron', sans-serif;
+    --font-body: 'Rajdhani', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Rajdhani', sans-serif;
+    background: #050510;
+    color: white;
+}
+
+#app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+canvas {
+    image-rendering: pixelated;
+    box-shadow: 0 0 50px rgba(0, 243, 255, 0.1);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    z-index: 1; /* Behind UI layer */
+    pointer-events: none; /* Don't block touch events - let UI handle them */
+}
+
+.glass-panel {
+    /* Removed background - let individual elements control their backgrounds */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+#ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Removed pointer-events: none to allow scrolling */
+    z-index: 100; /* Above canvas */
+}
+
+#ui-layer > * {
+    pointer-events: auto; /* All UI elements can be interacted with */
+}
+
+.hidden {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+#hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-family: var(--font-heading);
+    color: var(--accent-primary);
+    text-shadow: 0 0 10px var(--accent-primary);
+}
+
+#mobile-controls {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    height: 200px;
+    /* Temporary visual for dev */
+    /* border: 1px dashed rgba(255,255,255,0.2); */
+}
+
+/* Win Screen & Animations */
+#win-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(5, 5, 16, 0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    backdrop-filter: blur(5px);
+}
+
+.win-content {
+    background: rgba(0, 243, 255, 0.1);
+    border: 2px solid #00f3ff;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(0, 243, 255, 0.3);
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.win-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3rem;
+    color: #00f3ff;
+    margin-bottom: 20px;
+    text-shadow: 0 0 20px #00f3ff;
+}
+
+.win-score {
+    font-size: 1.5rem;
+    color: #fff;
+    margin-bottom: 30px;
+}
+
+.restart-btn {
+    background: #00f3ff;
+    color: #050510;
+    border: none;
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.restart-btn:hover {
+    background: #fff;
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Main Menu */
+#main-menu {
+    background: transparent; /* Let .scroll-view handle background */
+    position: relative; /* Changed from default to ensure proper stacking */
+    width: 100%;
+    min-height: 100vh; /* Ensure it fills viewport */
+    z-index: 50; /* Lower than HUD (100) to prevent overlap */
+    padding: 0; /* Remove padding, let sections handle it */
+}
+
+/* Mobile Navigation Menu */
+.mobile-nav {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    gap: 10px;
+    background: rgba(5, 5, 16, 0.95);
+    padding: 10px;
+    border-radius: 25px;
+    border: 1px solid rgba(0, 243, 255, 0.3);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.nav-btn {
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(188, 19, 254, 0.2));
+    border: 1px solid rgba(0, 243, 255, 0.4);
+    color: #00f3ff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    min-width: 80px;
+    text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+    pointer-events: auto;
+}
+
+.nav-btn:active {
+    background: rgba(0, 243, 255, 0.4);
+    transform: scale(0.95);
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.6);
+}
+
+/* Hide nav on desktop */
+@media screen and (min-width: 769px) {
+    .mobile-nav {
+        display: none;
+    }
+}
+
+.title-huge {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.5rem, 6vw, 4rem); /* Responsive: 1.5rem min, 6% viewport, 4rem max */
+    color: transparent;
+    -webkit-text-stroke: 2px #00f3ff;
+    text-shadow: 0 0 30px rgba(0, 243, 255, 0.5);
+    margin-bottom: 40px;
+    text-align: center;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    animation: glowPulse 3s infinite;
+}
+
+#instructions-panel {
+    background: rgba(0, 0, 0, 0.6);
+    border-left: 3px solid #00f3ff;
+    border-right: 3px solid #bc13fe;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 15px 25px;
+    margin-bottom: 30px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    backdrop-filter: blur(5px);
+}
+
+.inst-title {
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    margin-bottom: 15px;
+    text-align: center;
+    letter-spacing: 3px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 5px;
+}
+
+.key-grid { display: flex; flex-direction: column; gap: 10px; }
+
+.key-row { 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+}
+
+.key-box {
+    background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+    border: 1px solid rgba(0, 243, 255, 0.5);
+    color: #00f3ff;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    font-weight: bold;
+    text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+    min-width: 120px;
+    text-align: center;
+}
+
+.key-box.large { min-width: 140px; color: #bc13fe; border-color: #bc13fe; text-shadow: 0 0 5px rgba(188, 19, 254, 0.5); }
+
+.action-text {
+    color: #ccc;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.input-group {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+#player-name-input {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #00f3ff;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.5rem;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-align: center;
+    width: 300px;
+    outline: none;
+}
+
+#player-name-input:focus {
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+}
+
+.menu-btn {
+    background: linear-gradient(45deg, #00f3ff, #bc13fe);
+    border: none;
+    color: white;
+    padding: 15px 40px;
+    font-size: 1.5rem;
+    font-family: 'Orbitron', sans-serif;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(188, 19, 254, 0.4);
+    transition: transform 0.2s;
+}
+
+.menu-btn:hover {
+    transform: scale(1.1);
+}
+
+.level-select-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    pointer-events: auto; /* Ensure clickable */
+}
+
+.level-btn {
+    width: 60px;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid #444;
+    border-radius: 8px;
+    color: #666;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: auto; /* Ensure clickable */
+    transition: all 0.3s;
+}
+
+.level-btn.locked {
+    background: rgba(0, 0, 0, 0.5);
+    color: #555;
+    border-color: #333;
+    pointer-events: none;
+}
+
+.level-btn.unlocked {
+    border-color: #00f3ff;
+    color: #00f3ff;
+}
+
+.level-btn.completed {
+    background: rgba(0, 243, 255, 0.2);
+    color: #fff;
+}
+
+@keyframes glowPulse {
+    0% { filter: drop-shadow(0 0 5px #00f3ff); }
+    50% { filter: drop-shadow(0 0 20px #bc13fe); }
+    100% { filter: drop-shadow(0 0 5px #00f3ff); }
+}
+
+/* Agent Profile & HUD Extras */
+#agent-profile {
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(0, 243, 255, 0.3);
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    text-align: center;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#avatar-name {
+    color: #fff;
+    margin: 5px 0;
+    font-family: 'Orbitron', sans-serif;
+    text-shadow: 0 0 10px #00f3ff;
+}
+
+#avatar-desc {
+    color: #aaa;
+    font-size: 0.9em;
+    margin: 0;
+}
+
+.hud-item.right-align { 
+    align-items: flex-end; 
+}
+
+#power-display {
+    border-color: rgba(0, 243, 255, 0.5);
+    margin-right: 60px; /* Space for menu button */
+}
+
+.neon-blue { color: #00f3ff; text-shadow: 0 0 5px #00f3ff; }
+.neon-pink { color: #ff00ff; text-shadow: 0 0 5px #ff00ff; }
+.neon-orange { color: #ff4500; text-shadow: 0 0 5px #ff4500; }
+
+/* Diamond Decorations */
+.diamond-decor {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #00f3ff, #bc13fe);
+    border: 2px solid #fff;
+    transform: rotate(45deg);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
+    z-index: 10;
+}
+
+.d-left { 
+    top: 30%; 
+    left: -80px; 
+    animation: floatSpin 6s infinite ease-in-out; 
+}
+
+.d-right { 
+    top: 30%; 
+    right: -80px; 
+    animation: floatSpin 6s infinite ease-in-out 1.5s;
+}
+
+.d-top { 
+    top: -50px; 
+    left: 50%; 
+    margin-left: -25px; 
+    width: 50px; 
+    height: 50px; 
+    background: radial-gradient(circle, #fff, #00f3ff);
+    animation: floatSpinVertical 5s infinite ease-in-out 0.5s; 
+    box-shadow: 0 0 40px #00f3ff;
+}
+
+@keyframes floatSpin {
+    0% { transform: translateY(0) rotate(45deg) scale(1); }
+    50% { transform: translateY(-20px) rotate(225deg) scale(1.1); }
+    100% { transform: translateY(0) rotate(405deg) scale(1); }
+}
+
+@keyframes floatSpinVertical {
+    0% { transform: translateY(0) rotate(45deg); }
+    50% { transform: translateY(-15px) rotate(45deg) scale(1.2); filter: brightness(1.5); }
+    100% { transform: translateY(0) rotate(45deg); }
+}
+/* Scroll Layout - SIMPLIFIED FOR MOBILE */
+.scroll-view {
+    /* Basic layout */
+    display: block !important;
+    width: 100%;
+    height: 100vh;
+    
+    /* Scrolling - CRITICAL */
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    
+    /* Touch events - CRITICAL */
+    touch-action: pan-y !important;
+    pointer-events: auto !important;
+    
+    /* Background */
+    background: linear-gradient(to bottom, rgba(5,5,16,0.2), rgba(5,5,16,0.8)), url('/src/assets/home_bg.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: scroll; /* Changed from fixed for mobile compatibility */
+}
+
+/* Webkit scrollbar styling for mobile Chrome */
+.scroll-view::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scroll-view::-webkit-scrollbar-track {
+    background: rgba(5,5,16,0.5);
+}
+
+.scroll-view::-webkit-scrollbar-thumb {
+    background: #00f3ff;
+    border-radius: 4px;
+}
+
+.scroll-view::-webkit-scrollbar-thumb:hover {
+    background: #00d4ff;
+}
+
+/* Background Animation - Subtle Zoom/Glow */
+@keyframes backgroundPulse {
+    0%, 100% { 
+        filter: brightness(1) contrast(1);
+    }
+    50% { 
+        filter: brightness(1.1) contrast(1.05);
+    }
+}
+
+/* Animated Overlay Particles */
+.scroll-view::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 20% 30%, rgba(0, 243, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(188, 19, 254, 0.1) 0%, transparent 50%);
+    animation: glowMove 15s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes glowMove {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.5;
+    }
+    50% {
+        transform: translate(20px, -20px) scale(1.1);
+        opacity: 0.8;
+    }
+}
+
+/* ========================================
+   MOBILE RESPONSIVE STYLES
+   ======================================== */
+
+/* Tablet and below (768px) */
+@media screen and (max-width: 768px) {
+    /* Title scaling */
+    .title-huge {
+        font-size: 2.5rem !important;
+        -webkit-text-stroke: 1px #00f3ff;
+    }
+    
+    .title-huge span {
+        font-size: 1.2rem !important;
+    }
+    
+    /* Section padding */
+    .menu-section {
+        padding: 20px;
+        padding-left: max(20px, env(safe-area-inset-left));
+        padding-right: max(20px, env(safe-area-inset-right));
+        min-height: 100vh;
+        min-height: 100dvh; /* Better mobile viewport */
+    }
+    
+    /* Section titles */
+    .section-title {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+    }
+    
+    /* Threat cards - stack vertically */
+    .threat-grid {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .threat-card {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    /* Command layout - stack vertically */
+    .command-layout {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    #instructions-panel,
+    #agent-profile {
+        width: 100%;
+        max-width: 400px;
+    }
+    
+    /* Buttons - larger touch targets */
+    .menu-btn {
+        min-height: 50px;
+        font-size: 1.1rem;
+        padding: 15px 30px;
+    }
+    
+    /* Input fields */
+    .input-group input {
+        min-height: 50px;
+        font-size: 1rem;
+    }
+    
+    /* Diamond decorations - smaller on mobile */
+    .diamond-decor {
+        width: 30px;
+        height: 30px;
+    }
+    
+    .d-left { left: -50px; }
+    .d-right { right: -50px; }
+    .d-top { 
+        top: -40px;
+        width: 35px;
+        height: 35px;
+        margin-left: -17.5px;
+    }
+}
+
+/* Mobile phones (480px and below) */
+@media screen and (max-width: 480px) {
+    /* Even smaller title */
+    .title-huge {
+        font-size: 1.8rem !important;
+        -webkit-text-stroke: 1px #00f3ff;
+    }
+    
+    .title-huge span {
+        font-size: 0.9rem !important;
+        letter-spacing: 3px !important;
+    }
+    
+    /* Compact sections */
+    .menu-section {
+        padding: 15px 10px;
+    }
+    
+    .section-title {
+        font-size: 1.3rem;
+    }
+    
+    /* Ensure no horizontal overflow */
+    * {
+        max-width: 100vw;
+    }
+    
+    /* Threat icons smaller */
+    .threat-icon {
+        font-size: 3rem;
+    }
+    
+    .threat-card h3 {
+        font-size: 1rem;
+    }
+    
+    .threat-card p {
+        font-size: 0.9rem;
+    }
+    
+    /* Instructions compact */
+    .inst-title {
+        font-size: 1rem;
+    }
+    
+    .key-box {
+        padding: 5px 10px;
+        font-size: 0.8rem;
+    }
+    
+    .action-text {
+        font-size: 0.9rem;
+    }
+    
+    /* Hide diamond decorations on very small screens */
+    .diamond-decor.d-left,
+    .diamond-decor.d-right {
+        display: none;
+    }
+    
+    /* Scroll hint smaller */
+    .scroll-hint {
+        font-size: 0.8rem;
+        bottom: 15px;
+    }
+}
+
+/* Landscape mobile optimization */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+    .menu-section {
+        min-height: auto;
+        padding: 30px 15px;
+    }
+    
+    .title-huge {
+        font-size: 2rem !important;
+        margin-bottom: 20px;
+    }
+    
+    .scroll-hint {
+        display: none; /* Hide in landscape to save space */
+    }
+}
+
+/* Touch-friendly improvements for all mobile */
+@media (hover: none) and (pointer: coarse) {
+    /* Larger touch targets */
+    button, .menu-btn, .restart-btn {
+        min-height: 48px; /* iOS recommended minimum */
+        min-width: 48px;
+    }
+    
+    /* Remove hover effects on touch devices */
+    .threat-card:hover {
+        transform: none;
+    }
+    
+    /* Prevent text selection on UI elements */
+    .menu-btn, .threat-card, .key-box {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+
+/* Sections */
+.menu-section {
+    min-height: 100vh;
+    min-height: 100dvh; /* Dynamic viewport for mobile */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 40px 20px;
+    
+    /* Safe area padding for mobile */
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+    border-bottom: 1px solid rgba(0, 243, 255, 0.1);
+}
+
+.section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem;
+    color: #fff;
+    text-shadow: 0 0 10px #bc13fe;
+    margin-bottom: 40px;
+    border-bottom: 2px solid #bc13fe;
+    padding-bottom: 10px;
+    text-align: center;
+}
+
+/* Scroll Hint */
+.scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    text-align: center;
+    width: 100%;
+    font-family: 'Orbitron', sans-serif;
+    color: #00f3ff;
+    animation: bounce 1.5s infinite ease-in-out;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); opacity: 0.5; }
+    50% { transform: translateY(15px); opacity: 1; }
+}
+
+/* Threat Cards */
+.threat-grid {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+    perspective: 1000px;
+}
+
+.threat-card {
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 30px;
+    border-radius: 15px;
+    width: 250px;
+    text-align: center;
+    transition: all 0.3s;
+    backdrop-filter: blur(5px);
+}
+
+.threat-card:hover { 
+    transform: translateY(-10px) rotateX(5deg); 
+    background: rgba(0,0,0,0.8);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border-color: rgba(255,255,255,0.3);
+}
+
+.threat-icon { 
+    font-size: 4rem; 
+    margin-bottom: 20px; 
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));
+}
+
+.threat-card h3 { font-family: 'Orbitron'; margin: 0 0 10px 0; font-size: 1.2rem; }
+.threat-card p { font-family: 'Rajdhani'; color: #ccc; margin: 0; line-height: 1.4; }
+
+.snake-theme h3 { color: #00ff00; text-shadow: 0 0 10px #00ff00; }
+.spider-theme h3 { color: #ff0000; text-shadow: 0 0 10px #ff0000; }
+.diamond-theme h3 { color: #00f3ff; text-shadow: 0 0 10px #00f3ff; }
+
+/* Command Layout */
+.command-layout {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    margin-bottom: 40px;
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Diamond Rush 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <div id="ui-layer">
+            <!-- HUD and Menus will be injected here -->
+            <div id="hud" class="glass-panel hidden">
+                <div class="hud-item">
+                    <span class="label">SCORE</span>
+                    <span id="score-val" class="value">0</span>
+                </div>
+                <div class="hud-item">
+                    <span class="label">LEVEL</span>
+                    <span id="level-val" class="value">1</span>
+                </div>
+                <div class="hud-item right-align" id="power-display">
+                    <span class="label">ACTIVE POWER</span>
+                    <span id="power-val" class="value neon-blue">NONE</span>
+                </div>
+                <button id="menu-btn" class="icon-btn">☰</button>
+            </div>
+            
+            <div id="mobile-controls" class="hidden">
+                 <!-- D-Pad and Action Buttons will be injected here -->
+            </div>
+            
+            <div id="main-menu" class="glass-panel scroll-view">
+                <!-- Mobile Navigation Menu -->
+                <div class="mobile-nav">
+                    <button class="nav-btn" onclick="document.getElementById('section-hero').scrollIntoView({behavior:'smooth'})">🏠</button>
+                    <button class="nav-btn" onclick="document.getElementById('section-intel').scrollIntoView({behavior:'smooth'})">📊</button>
+                    <button class="nav-btn" onclick="document.getElementById('section-command').scrollIntoView({behavior:'smooth'})">🎮</button>
+                </div>
+                
+                <!-- SECTION 1: HERO TITLE -->
+                <div class="menu-section" id="section-hero">
+                    <div style="position: relative; display: inline-block;">
+                        <div class="diamond-decor d-left"></div>
+                        <div class="diamond-decor d-right"></div>
+                        <div class="diamond-decor d-top"></div>
+                        <h1 class="title-huge">DIAMOND RUSH<br><span style="font-size:2rem; letter-spacing: 10px;">2026</span></h1>
+                    </div>
+                    <p style="color:#00f3ff; font-size:1.2rem; letter-spacing:2px; margin-top:-20px;">LIVE OPERATIONS DASHBOARD</p>
+                    
+                    <div class="scroll-hint">
+                        <span>▼ SCROLL TO ACCESS TERMINAL ▼</span>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: INTEL (Spiders/Snakes Decor) -->
+                <div class="menu-section" id="section-intel">
+                    <h2 class="section-title">ACTIVE THREATS</h2>
+                    <div class="threat-grid">
+                        <div class="threat-card snake-theme">
+                            <div class="threat-icon">🐍</div>
+                            <h3>CYBER SERPENTS</h3>
+                            <p>Patrols ground sectors. Avoid contact.</p>
+                        </div>
+                        <div class="threat-card spider-theme">
+                            <div class="threat-icon">🕷️</div>
+                            <h3>MAGMA SPIDERS</h3>
+                            <p>Drops from ceilings. Highly aggressive.</p>
+                        </div>
+                        <div class="threat-card diamond-theme">
+                            <div class="threat-icon">💎</div>
+                            <h3>POWER GEMS</h3>
+                            <p>Collect all to open gateways.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: COMMAND DECK -->
+                <div class="menu-section" id="section-command">
+                    <h2 class="section-title">MISSION PARAMETERS</h2>
+                    
+                    <div class="command-layout">
+                        <!-- Instructions -->
+                        <div id="instructions-panel">
+                            <div class="inst-title">CONTROLS</div>
+                            <div class="key-grid">
+                                <div class="key-row"><span class="key-box">WASD</span> <span class="action-text">MOVE</span></div>
+                                <div class="key-row"><span class="key-box large">SPACE</span> <span class="action-text">ACTION</span></div>
+                                <div class="key-row"><span class="key-box">SHIFT+V</span> <span class="action-text">WIN</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Profile -->
+                        <div id="agent-profile">
+                            <div id="avatar-preview"></div> 
+                            <h3 id="avatar-name">Class: EXPLORER</h3>
+                            <p id="avatar-desc">Basic systems online.</p>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="player-name-input" placeholder="ENTER AGENT NAME" maxlength="12">
+                    </div>
+                    
+                    <button id="start-btn" class="menu-btn">START MISSION</button>
+                    
+                    <div id="level-grid" class="level-select-container hidden">
+                        <!-- JS will inject level buttons here -->
+                    </div>
+                    
+                    <div style="height: 100px;"></div> <!-- Spacer -->
+                </div>
+            </div>
+
+            <div id="win-screen" class="hidden">
+                <div class="win-content">
+                    <div class="win-title">MISSION COMPLETE</div>
+                    <div class="win-score">MISSION SCORE: <span id="final-score">0</span></div>
+                    <button id="next-level-btn" class="restart-btn">NEXT LEVEL</button>
+                </div>
+            </div>
+            
+            <div id="victory-ceremony" class="glass-panel hidden" style="display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:200;">
+                 <img id="victory-img" src="" style="width:300px; border-radius:15px; box-shadow: 0 0 30px #ff00ff; margin-bottom: 20px;">
+                 <h1 class="title-huge" style="color:#00f3ff; text-shadow: 0 0 20px #00f3ff;">VICTORY!</h1>
+                 <h2 id="victory-name" style="color:#fff; font-family:'Orbitron'; font-size: 2rem;">AGENT</h2>
+                 <p style="color:#aaa; font-size:1.2rem; max-width:600px; text-align:center;">Mission Accomplished. The Diamond Rush is over. Protocol Omega initiated.</p>
+                 <button class="menu-btn" onclick="location.reload()" style="margin-top:20px;">SYSTEM REBOOT</button>
+            </div>
+        </div>
+        <canvas id="game-canvas"></canvas>
+    </div>
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>
